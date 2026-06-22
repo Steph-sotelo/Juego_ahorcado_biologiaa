@@ -1,0 +1,307 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Ahorcado: Fotosíntesis</title>
+
+<style>
+body{
+    margin:0;
+    font-family:'Trebuchet MS', sans-serif;
+    background:linear-gradient(135deg,#d4f7d4,#88d498);
+    text-align:center;
+    color:#1b4332;
+}
+
+h1{
+    background:#2d6a4f;
+    color:white;
+    padding:20px;
+    margin:0;
+}
+
+.container{
+    max-width:900px;
+    margin:auto;
+    padding:20px;
+}
+
+#info{
+    display:flex;
+    justify-content:center;
+    gap:30px;
+    font-size:20px;
+    font-weight:bold;
+    margin:20px;
+}
+
+#word{
+    font-size:40px;
+    letter-spacing:10px;
+    margin:20px;
+    min-height:60px;
+}
+
+#message{
+    font-size:22px;
+    margin:15px;
+    color:#081c15;
+}
+
+#letters{
+    display:flex;
+    flex-wrap:wrap;
+    justify-content:center;
+    gap:8px;
+    margin-top:20px;
+}
+
+button.letter{
+    width:45px;
+    height:45px;
+    border:none;
+    border-radius:10px;
+    background:#52b788;
+    color:white;
+    font-weight:bold;
+    cursor:pointer;
+    font-size:18px;
+}
+
+button.letter:hover{
+    background:#40916c;
+}
+
+button:disabled{
+    background:#95d5b2;
+    cursor:not-allowed;
+}
+
+#hangman{
+    margin:auto;
+    width:220px;
+    height:260px;
+    background:white;
+    border-radius:15px;
+    box-shadow:0 0 10px rgba(0,0,0,0.2);
+}
+
+#finalScreen{
+    display:none;
+    background:white;
+    padding:20px;
+    border-radius:15px;
+    margin-top:20px;
+    box-shadow:0 0 10px rgba(0,0,0,0.3);
+}
+
+.bio{
+    font-size:18px;
+    color:#2d6a4f;
+    margin-bottom:10px;
+}
+</style>
+</head>
+
+<body>
+
+<h1>🌿 Ahorcado de la Fotosíntesis 🌿</h1>
+
+<div class="container">
+
+<div class="bio">
+Aprende conceptos fundamentales de la fotosíntesis mientras juegas.
+</div>
+
+<div id="info">
+<div>Puntos: <span id="score">0</span></div>
+<div>Errores: <span id="mistakes">0</span></div>
+<div>Palabra: <span id="currentWord">1</span>/10</div>
+</div>
+
+<svg id="hangman" viewBox="0 0 220 260">
+
+<!-- Estructura -->
+<line x1="20" y1="240" x2="180" y2="240" stroke="black" stroke-width="4"/>
+<line x1="60" y1="240" x2="60" y2="20" stroke="black" stroke-width="4"/>
+<line x1="60" y1="20" x2="140" y2="20" stroke="black" stroke-width="4"/>
+<line x1="140" y1="20" x2="140" y2="50" stroke="black" stroke-width="4"/>
+
+<!-- Partes del cuerpo -->
+<circle id="head" cx="140" cy="70" r="20" stroke="red" stroke-width="4" fill="none" visibility="hidden"/>
+<line id="body" x1="140" y1="90" x2="140" y2="150" stroke="red" stroke-width="4" visibility="hidden"/>
+<line id="arm1" x1="140" y1="110" x2="110" y2="130" stroke="red" stroke-width="4" visibility="hidden"/>
+<line id="arm2" x1="140" y1="110" x2="170" y2="130" stroke="red" stroke-width="4" visibility="hidden"/>
+<line id="leg1" x1="140" y1="150" x2="115" y2="190" stroke="red" stroke-width="4" visibility="hidden"/>
+<line id="leg2" x1="140" y1="150" x2="165" y2="190" stroke="red" stroke-width="4" visibility="hidden"/>
+
+</svg>
+
+<div id="word"></div>
+<div id="message"></div>
+<div id="letters"></div>
+
+<div id="finalScreen">
+<h2>🌱 Juego Finalizado 🌱</h2>
+<p id="finalPoints"></p>
+<p id="finalMistakes"></p>
+<p><strong>Gracias por participar.</strong></p>
+</div>
+
+</div>
+
+<script>
+
+const words = [
+"CLOROFILA",
+"LUZ",
+"CO2",
+"OXIGENO",
+"GLUCOSA",
+"ESTOMAS",
+"CLOROPLASTO",
+"AGUA",
+"TILACOIDES",
+"AUTOTROFO"
+];
+
+let currentIndex = 0;
+let currentWord = words[currentIndex];
+let guessed = [];
+let score = 0;
+let mistakes = 0;
+let gameOver = false;
+
+const bodyParts = [
+"head",
+"body",
+"arm1",
+"arm2",
+"leg1",
+"leg2"
+];
+
+const wordDiv = document.getElementById("word");
+const lettersDiv = document.getElementById("letters");
+const scoreSpan = document.getElementById("score");
+const mistakesSpan = document.getElementById("mistakes");
+const message = document.getElementById("message");
+
+function displayWord(){
+
+    wordDiv.innerHTML = currentWord
+    .split("")
+    .map(letter => guessed.includes(letter) ? letter : "_")
+    .join(" ");
+
+    if(
+        currentWord.split("")
+        .every(letter => guessed.includes(letter))
+    ){
+        score += 2;
+        scoreSpan.textContent = score;
+
+        setTimeout(()=>{
+            nextWord();
+        },1000);
+    }
+}
+
+function createKeyboard(){
+
+    const alphabet = "ABCDEFGHIJKLMNÑOPQRSTUVWXYZ0123456789";
+
+    alphabet.split("").forEach(letter=>{
+
+        const btn = document.createElement("button");
+        btn.classList.add("letter");
+        btn.textContent = letter;
+
+        btn.onclick = ()=>guess(letter,btn);
+
+        lettersDiv.appendChild(btn);
+
+    });
+}
+
+function guess(letter,btn){
+
+    if(gameOver) return;
+
+    btn.disabled = true;
+
+    if(currentWord.includes(letter)){
+
+        guessed.push(letter);
+        displayWord();
+
+    }else{
+
+        mistakes++;
+        mistakesSpan.textContent = mistakes;
+
+        if(mistakes <= bodyParts.length){
+            document.getElementById(
+                bodyParts[mistakes-1]
+            ).setAttribute("visibility","visible");
+        }
+
+        if(mistakes >= bodyParts.length){
+            finishGame(false);
+        }
+    }
+}
+
+function nextWord(){
+
+    currentIndex++;
+
+    if(currentIndex >= words.length){
+        finishGame(true);
+        return;
+    }
+
+    currentWord = words[currentIndex];
+    guessed = [];
+
+    document.getElementById("currentWord").textContent =
+    currentIndex + 1;
+
+    Array.from(document.querySelectorAll(".letter"))
+    .forEach(btn=>btn.disabled=false);
+
+    message.textContent = "¡Correcto! +2 puntos";
+    displayWord();
+}
+
+function finishGame(completed){
+
+    gameOver = true;
+
+    lettersDiv.innerHTML = "";
+
+    document.getElementById("finalScreen").style.display="block";
+
+    document.getElementById("finalPoints").innerHTML =
+    "Puntaje obtenido: <strong>" + score + "</strong> puntos";
+
+    document.getElementById("finalMistakes").innerHTML =
+    "Letras incorrectas: <strong>" + mistakes + "</strong>";
+
+    if(completed){
+        message.innerHTML =
+        "🎉 Has completado las 10 palabras.";
+    }else{
+        message.innerHTML =
+        "💀 El ahorcado se completó. Fin del juego.";
+    }
+}
+
+createKeyboard();
+displayWord();
+
+</script>
+
+</body>
+</html>
