@@ -3,102 +3,74 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Ahorcado: Fotosíntesis</title>
+<title>Evaluación Integral Socioemocional</title>
 
 <style>
 body{
+    font-family: Arial, sans-serif;
+    background: linear-gradient(135deg,#e8f5e9,#e3f2fd);
     margin:0;
-    font-family:'Trebuchet MS', sans-serif;
-    background:linear-gradient(135deg,#d4f7d4,#88d498);
-    text-align:center;
-    color:#1b4332;
-}
-
-h1{
-    background:#2d6a4f;
-    color:white;
     padding:20px;
-    margin:0;
 }
 
 .container{
-    max-width:900px;
+    max-width:1000px;
     margin:auto;
-    padding:20px;
+    background:white;
+    padding:25px;
+    border-radius:15px;
+    box-shadow:0 0 15px rgba(0,0,0,.2);
 }
 
-#info{
-    display:flex;
-    justify-content:center;
-    gap:30px;
-    font-size:20px;
-    font-weight:bold;
-    margin:20px;
+h1{
+    text-align:center;
+    color:#1565c0;
 }
 
-#word{
-    font-size:40px;
-    letter-spacing:10px;
-    margin:20px;
-    min-height:60px;
+.pregunta{
+    margin-bottom:25px;
+    padding:15px;
+    background:#f8f9fa;
+    border-left:6px solid #4caf50;
 }
 
-#message{
-    font-size:22px;
-    margin:15px;
-    color:#081c15;
+textarea{
+    width:100%;
+    height:80px;
+    margin-top:10px;
+    padding:8px;
 }
 
-#letters{
-    display:flex;
-    flex-wrap:wrap;
-    justify-content:center;
-    gap:8px;
-    margin-top:20px;
-}
-
-button.letter{
-    width:45px;
-    height:45px;
+button{
+    display:block;
+    margin:25px auto;
+    padding:12px 25px;
     border:none;
     border-radius:10px;
-    background:#52b788;
+    background:#1565c0;
     color:white;
-    font-weight:bold;
+    font-size:18px;
     cursor:pointer;
-    font-size:18px;
 }
 
-button.letter:hover{
-    background:#40916c;
+button:hover{
+    background:#0d47a1;
 }
 
-button:disabled{
-    background:#95d5b2;
-    cursor:not-allowed;
-}
-
-#hangman{
-    margin:auto;
-    width:220px;
-    height:260px;
-    background:white;
-    border-radius:15px;
-    box-shadow:0 0 10px rgba(0,0,0,0.2);
-}
-
-#finalScreen{
-    display:none;
-    background:white;
+#resultado{
+    margin-top:30px;
     padding:20px;
-    border-radius:15px;
-    margin-top:20px;
-    box-shadow:0 0 10px rgba(0,0,0,0.3);
+    border-radius:12px;
+    background:#f1f8e9;
 }
 
-.bio{
-    font-size:18px;
-    color:#2d6a4f;
+.error{
+    color:#c62828;
+    margin-top:8px;
+}
+
+.recomendacion{
+    color:#2e7d32;
     margin-bottom:10px;
 }
 </style>
@@ -106,201 +78,249 @@ button:disabled{
 
 <body>
 
-<h1>🌿 Ahorcado de la Fotosíntesis 🌿</h1>
-
 <div class="container">
 
-<div class="bio">
-Aprende conceptos fundamentales de la fotosíntesis mientras juegas.
+<h1>Evaluación Integral de Competencias Socioemocionales</h1>
+
+<form id="quiz">
+
+<!-- 1 -->
+<div class="pregunta">
+<p><strong>1. Cuando recibes una crítica constructiva, ¿qué es lo más adecuado?</strong></p>
+<input type="radio" name="p1" value="1"> Escuchar y analizar cómo mejorar.<br>
+<input type="radio" name="p1" value="0"> Ignorarla completamente.<br>
+<input type="radio" name="p1" value="0"> Molestarte automáticamente.<br>
+<input type="radio" name="p1" value="0"> Responder agresivamente.<br>
 </div>
 
-<div id="info">
-<div>Puntos: <span id="score">0</span></div>
-<div>Errores: <span id="mistakes">0</span></div>
-<div>Palabra: <span id="currentWord">1</span>/10</div>
+<!-- 2 -->
+<div class="pregunta">
+<p><strong>2. Selecciona las DOS acciones que favorecen el manejo saludable del estrés:</strong></p>
+<input type="checkbox" name="p2" value="ejercicio"> Hacer ejercicio.<br>
+<input type="checkbox" name="p2" value="respiracion"> Respirar profundamente.<br>
+<input type="checkbox" name="p2" value="evadir"> Evadir responsabilidades.<br>
+<input type="checkbox" name="p2" value="aislar"> Aislarse completamente.<br>
 </div>
 
-<svg id="hangman" viewBox="0 0 220 260">
-
-<!-- Estructura -->
-<line x1="20" y1="240" x2="180" y2="240" stroke="black" stroke-width="4"/>
-<line x1="60" y1="240" x2="60" y2="20" stroke="black" stroke-width="4"/>
-<line x1="60" y1="20" x2="140" y2="20" stroke="black" stroke-width="4"/>
-<line x1="140" y1="20" x2="140" y2="50" stroke="black" stroke-width="4"/>
-
-<!-- Partes del cuerpo -->
-<circle id="head" cx="140" cy="70" r="20" stroke="red" stroke-width="4" fill="none" visibility="hidden"/>
-<line id="body" x1="140" y1="90" x2="140" y2="150" stroke="red" stroke-width="4" visibility="hidden"/>
-<line id="arm1" x1="140" y1="110" x2="110" y2="130" stroke="red" stroke-width="4" visibility="hidden"/>
-<line id="arm2" x1="140" y1="110" x2="170" y2="130" stroke="red" stroke-width="4" visibility="hidden"/>
-<line id="leg1" x1="140" y1="150" x2="115" y2="190" stroke="red" stroke-width="4" visibility="hidden"/>
-<line id="leg2" x1="140" y1="150" x2="165" y2="190" stroke="red" stroke-width="4" visibility="hidden"/>
-
-</svg>
-
-<div id="word"></div>
-<div id="message"></div>
-<div id="letters"></div>
-
-<div id="finalScreen">
-<h2>🌱 Juego Finalizado 🌱</h2>
-<p id="finalPoints"></p>
-<p id="finalMistakes"></p>
-<p><strong>Gracias por participar.</strong></p>
+<!-- 3 -->
+<div class="pregunta">
+<p><strong>3. Describe una situación en la que demostraste empatía.</strong></p>
+<textarea id="p3"></textarea>
 </div>
+
+<!-- 4 -->
+<div class="pregunta">
+<p><strong>4. ¿Qué significa tener autoestima saludable?</strong></p>
+<input type="radio" name="p4" value="1"> Reconocer fortalezas y áreas de mejora.<br>
+<input type="radio" name="p4" value="0"> Creerse superior a los demás.<br>
+<input type="radio" name="p4" value="0"> No aceptar errores.<br>
+<input type="radio" name="p4" value="0"> Buscar aprobación constante.<br>
+</div>
+
+<!-- 5 -->
+<div class="pregunta">
+<p><strong>5. Selecciona las DOS características de una comunicación asertiva:</strong></p>
+<input type="checkbox" name="p5" value="respeto"> Respeto.<br>
+<input type="checkbox" name="p5" value="claridad"> Claridad.<br>
+<input type="checkbox" name="p5" value="agresion"> Agresión.<br>
+<input type="checkbox" name="p5" value="manipulacion"> Manipulación.<br>
+</div>
+
+<!-- 6 -->
+<div class="pregunta">
+<p><strong>6. ¿Qué harías si un compañero es excluido por el grupo?</strong></p>
+<textarea id="p6"></textarea>
+</div>
+
+<!-- 7 -->
+<div class="pregunta">
+<p><strong>7. La resiliencia es:</strong></p>
+<input type="radio" name="p7" value="1"> Adaptarse y recuperarse ante dificultades.<br>
+<input type="radio" name="p7" value="0"> Evitar todos los problemas.<br>
+<input type="radio" name="p7" value="0"> No sentir emociones negativas.<br>
+<input type="radio" name="p7" value="0"> Depender siempre de otros.<br>
+</div>
+
+<!-- 8 -->
+<div class="pregunta">
+<p><strong>8. Menciona una estrategia que utilices para controlar tus emociones.</strong></p>
+<textarea id="p8"></textarea>
+</div>
+
+<!-- 9 -->
+<div class="pregunta">
+<p><strong>9. Selecciona las DOS acciones que fortalecen las relaciones interpersonales:</strong></p>
+<input type="checkbox" name="p9" value="escucha"> Escucha activa.<br>
+<input type="checkbox" name="p9" value="empatia"> Empatía.<br>
+<input type="checkbox" name="p9" value="burla"> Burlarse de otros.<br>
+<input type="checkbox" name="p9" value="indiferencia"> Indiferencia.<br>
+</div>
+
+<!-- 10 -->
+<div class="pregunta">
+<p><strong>10. Cuando enfrentas un conflicto, lo más recomendable es:</strong></p>
+<input type="radio" name="p10" value="1"> Dialogar para encontrar acuerdos.<br>
+<input type="radio" name="p10" value="0"> Evitar hablar del problema.<br>
+<input type="radio" name="p10" value="0"> Culpar a otros.<br>
+<input type="radio" name="p10" value="0"> Reaccionar impulsivamente.<br>
+</div>
+
+<button type="button" onclick="evaluar()">Finalizar Evaluación</button>
+
+</form>
+
+<div id="resultado"></div>
 
 </div>
 
 <script>
 
-const words = [
-"CLOROFILA",
-"LUZ",
-"CO2",
-"OXIGENO",
-"GLUCOSA",
-"ESTOMAS",
-"CLOROPLASTO",
-"AGUA",
-"TILACOIDES",
-"AUTOTROFO"
-];
+function evaluar(){
 
-let currentIndex = 0;
-let currentWord = words[currentIndex];
-let guessed = [];
-let score = 0;
-let mistakes = 0;
-let gameOver = false;
+let puntos = 0;
+let total = 10;
+let recomendaciones = [];
 
-const bodyParts = [
-"head",
-"body",
-"arm1",
-"arm2",
-"leg1",
-"leg2"
-];
-
-const wordDiv = document.getElementById("word");
-const lettersDiv = document.getElementById("letters");
-const scoreSpan = document.getElementById("score");
-const mistakesSpan = document.getElementById("mistakes");
-const message = document.getElementById("message");
-
-function displayWord(){
-
-    wordDiv.innerHTML = currentWord
-    .split("")
-    .map(letter => guessed.includes(letter) ? letter : "_")
-    .join(" ");
-
-    if(
-        currentWord.split("")
-        .every(letter => guessed.includes(letter))
-    ){
-        score += 2;
-        scoreSpan.textContent = score;
-
-        setTimeout(()=>{
-            nextWord();
-        },1000);
-    }
+function respuestaRadio(nombre){
+let r = document.querySelector('input[name="'+nombre+'"]:checked');
+return r ? parseInt(r.value) : -1;
 }
 
-function createKeyboard(){
-
-    const alphabet = "ABCDEFGHIJKLMNÑOPQRSTUVWXYZ0123456789";
-
-    alphabet.split("").forEach(letter=>{
-
-        const btn = document.createElement("button");
-        btn.classList.add("letter");
-        btn.textContent = letter;
-
-        btn.onclick = ()=>guess(letter,btn);
-
-        lettersDiv.appendChild(btn);
-
-    });
+if(respuestaRadio("p1")==1){
+puntos++;
+}else{
+recomendaciones.push(
+"<div class='error'><b>Pregunta 1:</b> Practica aceptar críticas constructivas como oportunidades de crecimiento.</div>"
+);
 }
 
-function guess(letter,btn){
-
-    if(gameOver) return;
-
-    btn.disabled = true;
-
-    if(currentWord.includes(letter)){
-
-        guessed.push(letter);
-        displayWord();
-
-    }else{
-
-        mistakes++;
-        mistakesSpan.textContent = mistakes;
-
-        if(mistakes <= bodyParts.length){
-            document.getElementById(
-                bodyParts[mistakes-1]
-            ).setAttribute("visibility","visible");
-        }
-
-        if(mistakes >= bodyParts.length){
-            finishGame(false);
-        }
-    }
+let p2 = document.querySelectorAll('input[name="p2"]:checked');
+let valores2=[...p2].map(x=>x.value);
+if(valores2.includes("ejercicio") &&
+valores2.includes("respiracion") &&
+valores2.length==2){
+puntos++;
+}else{
+recomendaciones.push(
+"<div class='error'><b>Pregunta 2:</b> Aprende técnicas de respiración y actividad física para reducir el estrés.</div>"
+);
 }
 
-function nextWord(){
-
-    currentIndex++;
-
-    if(currentIndex >= words.length){
-        finishGame(true);
-        return;
-    }
-
-    currentWord = words[currentIndex];
-    guessed = [];
-
-    document.getElementById("currentWord").textContent =
-    currentIndex + 1;
-
-    Array.from(document.querySelectorAll(".letter"))
-    .forEach(btn=>btn.disabled=false);
-
-    message.textContent = "¡Correcto! +2 puntos";
-    displayWord();
+if(document.getElementById("p3").value.trim().length>20){
+puntos++;
+}else{
+recomendaciones.push(
+"<div class='error'><b>Pregunta 3:</b> Reflexiona sobre cómo comprender y apoyar emocionalmente a otras personas.</div>"
+);
 }
 
-function finishGame(completed){
-
-    gameOver = true;
-
-    lettersDiv.innerHTML = "";
-
-    document.getElementById("finalScreen").style.display="block";
-
-    document.getElementById("finalPoints").innerHTML =
-    "Puntaje obtenido: <strong>" + score + "</strong> puntos";
-
-    document.getElementById("finalMistakes").innerHTML =
-    "Letras incorrectas: <strong>" + mistakes + "</strong>";
-
-    if(completed){
-        message.innerHTML =
-        "🎉 Has completado las 10 palabras.";
-    }else{
-        message.innerHTML =
-        "💀 El ahorcado se completó. Fin del juego.";
-    }
+if(respuestaRadio("p4")==1){
+puntos++;
+}else{
+recomendaciones.push(
+"<div class='error'><b>Pregunta 4:</b> Trabaja en reconocer tus fortalezas sin dejar de aceptar áreas de mejora.</div>"
+);
 }
 
-createKeyboard();
-displayWord();
+let p5=document.querySelectorAll('input[name="p5"]:checked');
+let valores5=[...p5].map(x=>x.value);
 
+if(valores5.includes("respeto") &&
+valores5.includes("claridad") &&
+valores5.length==2){
+puntos++;
+}else{
+recomendaciones.push(
+"<div class='error'><b>Pregunta 5:</b> Fortalece la comunicación respetuosa y clara en tus relaciones.</div>"
+);
+}
+
+if(document.getElementById("p6").value.trim().length>20){
+puntos++;
+}else{
+recomendaciones.push(
+"<div class='error'><b>Pregunta 6:</b> Considera acciones inclusivas para apoyar a compañeros que se sienten excluidos.</div>"
+);
+}
+
+if(respuestaRadio("p7")==1){
+puntos++;
+}else{
+recomendaciones.push(
+"<div class='error'><b>Pregunta 7:</b> Investiga ejemplos de resiliencia y cómo aplicarla en tu vida diaria.</div>"
+);
+}
+
+if(document.getElementById("p8").value.trim().length>15){
+puntos++;
+}else{
+recomendaciones.push(
+"<div class='error'><b>Pregunta 8:</b> Desarrolla estrategias concretas para regular tus emociones.</div>"
+);
+}
+
+let p9=document.querySelectorAll('input[name="p9"]:checked');
+let valores9=[...p9].map(x=>x.value);
+
+if(valores9.includes("escucha") &&
+valores9.includes("empatia") &&
+valores9.length==2){
+puntos++;
+}else{
+recomendaciones.push(
+"<div class='error'><b>Pregunta 9:</b> Practica la escucha activa y la empatía para mejorar tus relaciones.</div>"
+);
+}
+
+if(respuestaRadio("p10")==1){
+puntos++;
+}else{
+recomendaciones.push(
+"<div class='error'><b>Pregunta 10:</b> Desarrolla habilidades de resolución pacífica de conflictos.</div>"
+);
+}
+
+let calificacion = (puntos/total)*10;
+
+let mensaje = "";
+
+if(calificacion >= 9){
+mensaje = `
+<h3>Excelente desempeño</h3>
+<p>Demuestras un sólido desarrollo de competencias socioemocionales.</p>`;
+}
+else if(calificacion >= 7){
+mensaje = `
+<h3>Buen desempeño</h3>
+<p>Posees habilidades socioemocionales adecuadas, pero aún puedes fortalecer algunas áreas.</p>`;
+}
+else if(calificacion >= 6){
+mensaje = `
+<h3>Desempeño regular</h3>
+<p>Se recomienda trabajar de forma consciente en tus habilidades emocionales y sociales.</p>`;
+}
+else{
+mensaje = `
+<h3>Atención prioritaria</h3>
+<p>Es recomendable buscar apoyo de docentes, orientadores o tutores para fortalecer competencias socioemocionales básicas.</p>`;
+}
+
+document.getElementById("resultado").innerHTML = `
+<h2>Resultados</h2>
+<p><strong>Respuestas correctas:</strong> ${puntos} de ${total}</p>
+<p><strong>Calificación:</strong> ${calificacion.toFixed(1)} / 10</p>
+${mensaje}
+<h3>Recomendaciones Personalizadas</h3>
+${recomendaciones.length > 0 ? recomendaciones.join("") :
+"<div class='recomendacion'>¡Excelente! No se detectaron áreas críticas de mejora.</div>"}
+`;
+
+window.scrollTo({
+top: document.body.scrollHeight,
+behavior:'smooth'
+});
+
+}
 </script>
 
 </body>
